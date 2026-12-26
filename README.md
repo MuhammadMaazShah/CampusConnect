@@ -236,8 +236,7 @@ Potential areas for future development include:
 Developed as a university group project by:
 
 - **Muhammad Maaz Shah**
-- **Ihsan Ali Khan**
-- **Muhammad Naveed**
+
 
 ---
 
