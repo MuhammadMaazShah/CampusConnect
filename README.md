@@ -1,40 +1,93 @@
 # CampusConnect – Campus Lost & Found Management System
 
-A web-based Lost and Found Management System designed to help university students and administrators report, discover, and recover lost belongings through a centralized platform.
+A web-based platform that helps university students report, discover, and recover lost belongings through a centralized campus lost and found system.
+
+\<p align="center">
+&#x20; \<strong>Built with ASP.NET Core MVC · Entity Framework Core · SQL Server\</strong>
+\</p>
+
+---
 
 ## Overview
 
-CampusConnect provides a structured way to manage lost and found items within a university campus. Instead of relying on informal announcements and scattered messages, users can report items, browse listings, and submit claims through a centralized system.
+CampusConnect is a university-focused Lost and Found Management System designed to make recovering misplaced belongings more organized and accessible.
 
-The platform also provides administrative functionality to support item management and a more organized recovery process.
+Traditional campus lost and found processes often depend on informal announcements, social media groups, or word of mouth. CampusConnect provides a centralized platform where students can report lost and found items, browse listings, submit claims, and communicate through the system.
+
+The platform also includes administrative functionality to support item management, claims processing, and secure access to system features.
 
 ## Key Features
 
-- **Lost Item Reporting:** Report belongings that have been lost on campus.
-- **Found Item Reporting:** Publish information about items found on campus.
-- **Item Discovery:** Browse reported items and identify potential matches.
-- **Claims Management:** Submit and manage claims for lost belongings.
-- **Administrative Controls:** Support administrative management and role-based security.
-- **Messaging:** Facilitate communication within the platform.
+- **Lost Item Reporting:** Submit reports for belongings lost on campus.
+- **Found Item Reporting:** Publish details of items discovered on campus.
+- **Item Discovery:** Browse available listings to identify potentially matching belongings.
+- **Claims Management:** Submit and manage claims for lost items.
+- **Administrative Controls:** Provide administrative management and role-based access.
+- **Messaging:** Support communication between users through the platform.
 - **Notifications:** Keep users informed about relevant system activity.
-- **Image Uploads:** Support item images.
-- **Automated Testing:** Includes tests for important application workflows and security behavior.
+- **Image Uploads:** Attach images to item reports.
+- **Security:** Include role-based access controls and security-related tests.
+- **Automated Testing:** Test important application workflows and access-control behavior.
+
+## Application Screenshots
+
+The following screenshots show the CampusConnect application interface.
+
+### Home / Main Page
+
+
+
+### Application Screenshot 2
+
+
+
+### Application Screenshot 3
+
+
+
+### Application Screenshot 4
+
+
+
+### Application Screenshot 5
+
+
 
 ## Technology Stack
 
-| Technology | Purpose |
-|---|---|
-| C# | Primary programming language |
-| ASP.NET Core MVC | Web application framework |
-| Entity Framework Core | Database access and ORM |
-| SQL Server LocalDB | Development database |
-| Razor Views | Server-rendered user interface |
-| HTML, CSS, JavaScript | Frontend development |
-| xUnit / .NET testing tools | Automated testing |
+| Technology            | Purpose                                           |
+| --------------------- | ------------------------------------------------- |
+| C#                    | Primary programming language                      |
+| ASP.NET Core MVC      | Backend web application framework                 |
+| Entity Framework Core | Object-relational mapping and database operations |
+| SQL Server LocalDB    | Development database                              |
+| Razor Views           | Server-rendered user interface                    |
+| HTML5                 | Page structure                                    |
+| CSS3                  | Styling and responsive layouts                    |
+| JavaScript            | Client-side functionality                         |
+| .NET Testing Tools    | Automated application testing                     |
+| Git & GitHub          | Version control and source code management        |
 
 ## Project Architecture
 
-The solution follows an ASP.NET Core MVC structure with separate responsibilities for application components.
+CampusConnect follows the Model-View-Controller (MVC) architectural pattern. The solution separates request handling, application logic, data access, and user interface responsibilities.
+
+### Architecture Responsibilities
+
+| Component      | Responsibility                                            |
+| -------------- | --------------------------------------------------------- |
+| Controllers    | Handle HTTP requests and coordinate application workflows |
+| Models         | Represent application entities and data                   |
+| Data           | Manage database context and data access                   |
+| Services       | Contain reusable application and business logic           |
+| ViewModels     | Transfer structured data between controllers and views    |
+| Views          | Render the user interface using Razor                     |
+| Helpers        | Provide reusable supporting functionality                 |
+| ViewComponents | Encapsulate reusable UI components                        |
+| Migrations     | Track database schema changes                             |
+| Tests          | Verify important application behavior                     |
+
+### Repository Structure
 
 ```text
 CampusConnect/
@@ -60,30 +113,30 @@ CampusConnect/
 │   ├── ClaimWorkflowServiceTests.cs
 │   └── CampusConnect.Tests.csproj
 │
+├── docs/
+│   └── screenshots/
+│       ├── home.png
+│       ├── pic-3.png
+│       ├── pic-4.png
+│       ├── pic-5.png
+│       └── pic-6.png
+│
 └── README.md
 ```
 
-### Architecture Responsibilities
-
-- **Controllers:** Handle incoming requests and coordinate application workflows.
-- **Models and Data:** Represent application data and database operations.
-- **Services:** Contain application and business logic.
-- **ViewModels:** Transfer structured data between controllers and views.
-- **Views:** Render the user interface using Razor.
-- **Helpers:** Provide reusable application functionality.
-- **Migrations:** Track database schema changes.
-- **Tests:** Verify important application behavior.
-
 ## Getting Started
+
+Follow these steps to run CampusConnect locally.
 
 ### Prerequisites
 
-Install the following:
+Make sure you have installed:
 
 - .NET SDK compatible with the project's target framework.
 - Visual Studio or Visual Studio Code.
 - SQL Server LocalDB.
 - Git.
+- Entity Framework Core CLI tools (for database migrations).
 
 ### 1. Clone the Repository
 
@@ -91,7 +144,7 @@ Install the following:
 git clone https://github.com/MuhammadMaazShah/CampusConnect.git
 ```
 
-### 2. Open the Project
+### 2. Navigate to the Project
 
 ```bash
 cd CampusConnect
@@ -107,25 +160,29 @@ dotnet restore CampusConnect/CampusConnect.csproj
 
 Open:
 
-`CampusConnect/appsettings.json`
+```text
+CampusConnect/appsettings.json
+```
 
-Configure the `DefaultConnection` connection string for your local SQL Server LocalDB instance.
+Configure the `DefaultConnection` connection string for your local SQL Server LocalDB installation.
 
-The existing development configuration uses:
+The current development configuration uses:
 
 ```text
 (localdb)\MSSQLLocalDB
 ```
 
-Make sure SQL Server LocalDB is installed and available on your machine.
+Ensure SQL Server LocalDB is installed and running on your machine.
 
 ### 5. Apply Database Migrations
 
-If the Entity Framework Core CLI is installed and the project's migrations are configured:
+Run:
 
 ```bash
 dotnet ef database update --project CampusConnect/CampusConnect.csproj --startup-project CampusConnect/CampusConnect.csproj
 ```
+
+This applies the available Entity Framework Core migrations to your configured database.
 
 ### 6. Run the Application
 
@@ -133,49 +190,41 @@ dotnet ef database update --project CampusConnect/CampusConnect.csproj --startup
 dotnet run --project CampusConnect/CampusConnect.csproj
 ```
 
-Open the local URL displayed in your terminal.
+Open the local address displayed in the terminal to access the application.
 
 ## Running Tests
 
-Run the automated tests using:
+To execute the automated test project, run:
 
 ```bash
 dotnet test CampusConnect.Tests/CampusConnect.Tests.csproj
 ```
 
-## Screenshots
+The test project includes coverage for important application behavior, including administrative role security and claim workflow services.
 
-Screenshots of the application will be added here.
+## Future Enhancements
 
-| Application Area | Screenshot |
-|---|---|
-| Home / Dashboard | `docs/screenshots/home.png` |
-| Lost Items | `docs/screenshots/lost-items.png` |
-| Found Items | `docs/screenshots/found-items.png` |
-| Claims Management | `docs/screenshots/claims.png` |
-| Admin Dashboard | `docs/screenshots/admin.png` |
+Potential areas for future development include:
 
-## Project Structure
-
-The repository contains two main projects:
-
-- **CampusConnect:** Main ASP.NET Core MVC application.
-- **CampusConnect.Tests:** Automated test project.
-
-## Future Improvements
-
-Potential future enhancements include:
-
-- Improved item matching and search.
-- More advanced notification functionality.
-- Better mobile responsiveness.
-- Enhanced reporting and analytics.
-- Additional automated integration tests.
+- Improved lost and found item matching.
+- More advanced search and filtering.
+- Enhanced notification functionality.
+- Further improvements to mobile responsiveness.
+- Administrative reporting and analytics.
+- Additional integration and end-to-end tests.
 
 ## Contributors
 
-Developed as a university group project.
+Developed as a university group project by:
+
+- Muhammad Maaz Shah
+- Ihsan Ali Khan
+- Muhammad Naveed
 
 ## License
 
 No open-source license has currently been specified. All rights are reserved by the project owners unless a license is added.
+
+---
+
+\<p align="center">   \<strong>CampusConnect\</strong>\<br/>   Making campus lost and found management more organized. \</p>
