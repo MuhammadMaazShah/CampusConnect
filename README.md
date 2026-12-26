@@ -31,25 +31,20 @@ The platform also includes administrative functionality to support item manageme
 
 ## Application Screenshots
 
-The following screenshots show the CampusConnect application interface.
+### Home Page
+![CampusConnect Home](docs/screenshots/home.png)
 
-### Home / Main Page
+### Lost Items
+![Lost Items](docs/screenshots/lost-items.png)
 
+### Found Items
+![Found Items](docs/screenshots/found-items.png)
 
+### Claims Management
+![Claims Management](docs/screenshots/claims-management.png)
 
-### Application Screenshot 2
-
-
-
-### Application Screenshot 3
-
-
-
-### Application Screenshot 4
-
-
-
-### Application Screenshot 5
+### Admin Dashboard
+![Admin Dashboard](docs/screenshots/admin-dashboard.png)
 
 
 
@@ -218,8 +213,7 @@ Potential areas for future development include:
 Developed as a university group project by:
 
 - Muhammad Maaz Shah
-- Ihsan Ali Khan
-- Muhammad Naveed
+
 
 ## License
 
