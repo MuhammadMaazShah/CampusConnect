@@ -1,0 +1,91 @@
+@model ItemFormViewModel
+@{
+    var isEdit = Model.Id > 0;
+    var formAction = isEdit ? "Edit" : "Create";
+}
+
+<form asp-action="@formAction" method="post" enctype="multipart/form-data">
+    <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2"></div>
+    <input type="hidden" asp-for="Id" />
+
+    @if (isEdit)
+    {
+        <input type="hidden" asp-for="Type" />
+        <div class="mb-3"><span class="badge @UiHelper.TypeBadge(Model.Type) fs-6">@Model.Type item</span></div>
+    }
+    else
+    {
+        <div class="mb-3">
+            <label class="form-label d-block">What happened?</label>
+            <div class="btn-group" role="group">
+                <input type="radio" class="btn-check" name="Type" id="typeLost" value="Lost" checked="@(Model.Type == ItemType.Lost)" />
+                <label class="btn btn-outline-danger px-4" for="typeLost"><i class="bi bi-search me-1"></i>I lost something</label>
+                <input type="radio" class="btn-check" name="Type" id="typeFound" value="Found" checked="@(Model.Type == ItemType.Found)" />
+                <label class="btn btn-outline-primary px-4" for="typeFound"><i class="bi bi-box2-heart me-1"></i>I found something</label>
+            </div>
+        </div>
+    }
+
+    <div class="row">
+        <div class="col-md-8 mb-3">
+            <label asp-for="Title" class="form-label"></label>
+            <input asp-for="Title" class="form-control" placeholder="e.g. Black Samsung phone" />
+            <span asp-validation-for="Title" class="text-danger small"></span>
+        </div>
+        <div class="col-md-4 mb-3">
+            <label asp-for="CategoryId" class="form-label"></label>
+            <select asp-for="CategoryId" asp-items="Model.CategoryOptions" class="form-select">
+                <option value="0">Select category</option>
+            </select>
+            <span asp-validation-for="CategoryId" class="text-danger small"></span>
+        </div>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Description" class="form-label"></label>
+        <textarea asp-for="Description" class="form-control" rows="4" placeholder="Colour, brand, marks, what was inside..."></textarea>
+        <span asp-validation-for="Description" class="text-danger small"></span>
+    </div>
+
+    <div class="row">
+        <div class="col-md-8 mb-3">
+            <label asp-for="Location" class="form-label"></label>
+            <input asp-for="Location" class="form-control" placeholder="e.g. Central Library 2nd floor" />
+            <span asp-validation-for="Location" class="text-danger small"></span>
+        </div>
+        <div class="col-md-4 mb-3">
+            <label asp-for="DateOccurred" class="form-label"></label>
+            <input asp-for="DateOccurred" class="form-control" max="@DateTime.Today.ToString("yyyy-MM-dd")" />
+            <span asp-validation-for="DateOccurred" class="text-danger small"></span>
+        </div>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="ImageFile" class="form-label"></label>
+        <input asp-for="ImageFile" type="file" class="form-control" accept=".jpg,.jpeg,.png,.gif,.webp" />
+        <span asp-validation-for="ImageFile" class="text-danger small"></span>
+        <div class="form-text">JPG, PNG, GIF or WEBP, up to 10 MB.@(isEdit ? " Leave empty to keep the current photo." : "")</div>
+        <img id="imagePreview" class="img-preview mt-2 @(string.IsNullOrEmpty(Model.ExistingImagePath) ? "d-none" : "")" src="@(string.IsNullOrEmpty(Model.ExistingImagePath) ? "" : Url.Content($"~{Model.ExistingImagePath}"))" alt="Preview" />
+    </div>
+
+    <div id="verifyBox" class="border rounded-3 p-3 mb-4 bg-light d-none">
+        <h6 class="fw-semibold"><i class="bi bi-shield-check me-1"></i>Verification (recommended for found items)</h6>
+        <p class="small text-muted">Ask a question only the real owner can answer. The answer stays private and is shown only to you and the admin when a claim is reviewed.</p>
+        <div class="row">
+            <div class="col-md-7 mb-2">
+                <label asp-for="VerificationQuestion" class="form-label"></label>
+                <input asp-for="VerificationQuestion" class="form-control" placeholder="e.g. What is the lock screen wallpaper?" />
+            </div>
+            <div class="col-md-5 mb-2">
+                <label asp-for="VerificationAnswer" class="form-label"></label>
+                <input asp-for="VerificationAnswer" class="form-control" />
+                <span asp-validation-for="VerificationAnswer" class="text-danger small"></span>
+            </div>
+        </div>
+    </div>
+
+    <div class="d-flex gap-2">
+        <button type="submit" class="btn btn-primary px-4">@(isEdit ? "Save changes" : "Submit report")</button>
+        <a asp-action="@(isEdit ? "Details" : "Index")" asp-route-id="@(isEdit ? Model.Id : (int?)null)" class="btn btn-light">Cancel</a>
+    </div>
+</form>

@@ -1,0 +1,75 @@
+@model AdminDashboardViewModel
+@{ ViewData["Title"] = "Admin Dashboard"; }
+
+<div class="page-head">
+    <h1>Admin Dashboard</h1>
+    <div class="d-flex flex-wrap gap-2">
+        <a asp-action="Items" asp-route-status="Pending" class="btn btn-outline-warning">Reports awaiting review (@Model.PendingReviewReports)</a>
+        <a asp-action="Claims" asp-route-status="Pending" class="btn btn-primary"><i class="bi bi-shield-check me-1"></i>Review pending claims (@Model.PendingClaims)</a>
+        <a asp-action="AbuseReports" asp-route-status="Pending" class="btn btn-outline-danger">Moderation reports (@Model.PendingAbuseReports)</a>
+    </div>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-sm-6 col-xl-3"><div class="card stat-card"><div class="stat-icon bg-soft-primary"><i class="bi bi-people"></i></div>
+        <div><div class="stat-value">@Model.TotalUsers</div><div class="stat-label">Registered users</div></div></div></div>
+    <div class="col-sm-6 col-xl-3"><div class="card stat-card"><div class="stat-icon bg-soft-info"><i class="bi bi-box-seam"></i></div>
+        <div><div class="stat-value">@Model.TotalItems</div><div class="stat-label">Total reports</div></div></div></div>
+    <div class="col-sm-6 col-xl-3"><div class="card stat-card"><div class="stat-icon bg-soft-warning"><i class="bi bi-hourglass-split"></i></div>
+        <div><div class="stat-value">@Model.OpenItems</div><div class="stat-label">Active reports</div></div></div></div>
+    <div class="col-sm-6 col-xl-3"><div class="card stat-card"><div class="stat-icon bg-soft-success"><i class="bi bi-check-circle"></i></div>
+        <div><div class="stat-value">@Model.ResolvedItems</div><div class="stat-label">Resolved cases</div></div></div></div>
+</div>
+
+<div class="row g-4 mb-4">
+    <div class="col-lg-4"><div class="card h-100"><div class="card-body">
+        <h6 class="fw-bold">Lost vs Found</h6>
+        <canvas id="typeChart" height="220"></canvas>
+    </div></div></div>
+    <div class="col-lg-8"><div class="card h-100"><div class="card-body">
+        <h6 class="fw-bold">Reports per month</h6>
+        <canvas id="monthChart" height="110"></canvas>
+    </div></div></div>
+    <div class="col-lg-6"><div class="card h-100"><div class="card-body">
+        <h6 class="fw-bold">Reports by category</h6>
+        <canvas id="categoryChart" height="150"></canvas>
+    </div></div></div>
+    <div class="col-lg-6"><div class="card h-100"><div class="card-body">
+        <div class="d-flex justify-content-between"><h6 class="fw-bold">Latest claims</h6><a asp-action="Claims" class="small">View all</a></div>
+        @if (!Model.RecentClaims.Any()) { <p class="text-muted mb-0">No claims yet.</p> }
+        @foreach (var c in Model.RecentClaims)
+        {
+            <a asp-action="ReviewClaim" asp-route-id="@c.Id" class="d-flex justify-content-between align-items-center gap-2 text-decoration-none text-dark border-bottom py-2">
+                <div class="d-flex align-items-center gap-2">
+                    @if (!string.IsNullOrEmpty(c.Item?.ImagePath))
+                    {
+                        <img src="@Url.Content($"~{c.Item.ImagePath}")" class="report-thumb" alt="@c.Item.Title" loading="lazy" />
+                    }
+                    <div><div class="fw-semibold small">@c.Item?.Title</div><div class="small text-muted">by @c.Claimant?.FullName &middot; @UiHelper.TimeAgo(c.CreatedAt)</div></div>
+                </div>
+                <span class="badge @UiHelper.ClaimBadge(c.Status)">@c.Status</span>
+            </a>
+        }
+    </div></div></div>
+</div>
+
+@section Scripts {
+    <script src="~/lib/chart.js/chart.umd.js"></script>
+    <script>
+        new Chart(document.getElementById('typeChart'), {
+            type: 'doughnut',
+            data: { labels: ['Lost', 'Found'], datasets: [{ data: [@Model.LostCount, @Model.FoundCount], backgroundColor: ['#ef4444', '#4f46e5'] }] },
+            options: { plugins: { legend: { position: 'bottom' } } }
+        });
+        new Chart(document.getElementById('monthChart'), {
+            type: 'bar',
+            data: { labels: @Json.Serialize(Model.MonthLabels), datasets: [{ label: 'Reports', data: @Json.Serialize(Model.MonthCounts), backgroundColor: '#6366f1', borderRadius: 6 }] },
+            options: { plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, ticks: { precision: 0 } } } }
+        });
+        new Chart(document.getElementById('categoryChart'), {
+            type: 'bar',
+            data: { labels: @Json.Serialize(Model.CategoryLabels), datasets: [{ label: 'Reports', data: @Json.Serialize(Model.CategoryCounts), backgroundColor: '#14b8a6', borderRadius: 6 }] },
+            options: { indexAxis: 'y', plugins: { legend: { display: false } }, scales: { x: { beginAtZero: true, ticks: { precision: 0 } } } }
+        });
+    </script>
+}

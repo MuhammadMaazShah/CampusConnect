@@ -1,0 +1,44 @@
+@model MessageInboxViewModel
+@{ ViewData["Title"] = "Messages"; }
+
+<div class="page-head">
+	<h1>Private messages</h1>
+</div>
+
+@if (!Model.Messages.Any())
+{
+	<div class="card"><div class="card-body text-center text-muted py-5">No messages yet. Contact a report creator from an item details page.</div></div>
+}
+else
+{
+	<div class="row g-3">
+		@foreach (var message in Model.Messages)
+		{
+			var received = message.RecipientId == User.GetUserId();
+			<div class="col-12">
+				<div class="card @(received && !message.IsRead ? "border-primary" : "")">
+					<div class="card-body">
+						<div class="d-flex flex-wrap justify-content-between gap-2">
+							<div>
+								<div class="fw-semibold">@(received ? "From " + message.Sender?.FullName : "To " + message.Recipient?.FullName)</div>
+								<a asp-controller="Items" asp-action="Details" asp-route-id="@message.ItemId" class="small">Regarding: @message.Item?.Title</a>
+							</div>
+							<span class="small text-muted">@message.SentAt.ToString("dd MMM yyyy, HH:mm")</span>
+						</div>
+						<p class="mt-3 mb-2" style="white-space:pre-line">@message.Body</p>
+						<div class="d-flex gap-2">
+							<a asp-action="Create" asp-route-itemId="@message.ItemId" asp-route-replyToMessageId="@message.Id" class="btn btn-sm btn-outline-primary">Reply</a>
+							@if (received && !message.IsRead)
+							{
+								<form asp-action="MarkRead" asp-route-id="@message.Id" method="post">
+									<button type="submit" class="btn btn-sm btn-light">Mark read</button>
+								</form>
+							}
+							@if (received && !message.IsRead) { <span class="badge bg-primary align-self-center">Unread</span> }
+						</div>
+					</div>
+				</div>
+			</div>
+		}
+	</div>
+}

@@ -1,0 +1,59 @@
+@model List<Item>
+@{ ViewData["Title"] = "My Reports"; }
+
+<div class="page-head">
+    <h1>My Reports</h1>
+    <div class="d-flex gap-2">
+        <a asp-action="Create" asp-route-type="Lost" class="btn btn-primary"><i class="bi bi-plus-circle me-1"></i>Report Lost</a>
+        <a asp-action="Create" asp-route-type="Found" class="btn btn-outline-primary"><i class="bi bi-check2-circle me-1"></i>Report Found</a>
+    </div>
+</div>
+
+@if (!Model.Any())
+{
+    <div class="card"><div class="card-body text-center text-muted py-5">You have not reported anything yet.</div></div>
+}
+else
+{
+    <div class="card table-card">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
+                <thead><tr><th>Item</th><th>Type</th><th>Category</th><th>Date</th><th>Status</th><th>Claims</th><th class="text-end">Actions</th></tr></thead>
+                <tbody>
+                @foreach (var i in Model)
+                {
+                    <tr>
+                        <td>
+                            <div class="d-flex align-items-center gap-2">
+                                @if (!string.IsNullOrEmpty(i.ImagePath))
+                                {
+                                    <img src="@Url.Content($"~{i.ImagePath}")" class="report-thumb" alt="@i.Title" loading="lazy" />
+                                }
+                                <div><a asp-action="Details" asp-route-id="@i.Id" class="fw-semibold text-decoration-none">@i.Title</a><div class="small text-muted">@i.Location</div></div>
+                            </div>
+                        </td>
+                        <td><span class="badge @UiHelper.TypeBadge(i.Type)">@i.Type</span></td>
+                        <td>@i.Category?.Name</td>
+                        <td>@i.DateOccurred.ToString("dd MMM yyyy")</td>
+                        <td><span class="badge rounded-pill @UiHelper.StatusBadge(i.Status)">@UiHelper.StatusText(i.Status)</span></td>
+                        <td>
+                            @if (i.Type == ItemType.Found && i.Claims.Any())
+                            {
+                                <a asp-controller="Claims" asp-action="Received">@i.Claims.Count · review</a>
+                            }
+                            else { @i.Claims.Count }
+                        </td>
+                        <td class="text-end text-nowrap">
+                            <a asp-action="Details" asp-route-id="@i.Id" class="btn btn-sm btn-light" title="View"><i class="bi bi-eye"></i></a>
+                            <a asp-action="Edit" asp-route-id="@i.Id" class="btn btn-sm btn-light" title="Edit"><i class="bi bi-pencil"></i></a>
+                            <form asp-action="Delete" asp-route-id="@i.Id" method="post" class="d-inline" data-confirm="Delete this report permanently?">
+                                <button class="btn btn-sm btn-light text-danger" type="submit" title="Delete"><i class="bi bi-trash"></i></button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    </div>
+}

@@ -1,0 +1,45 @@
+@model List<ItemClaim>
+@{ ViewData["Title"] = "Claims"; ClaimStatus? current = ViewBag.Status; }
+
+<div class="page-head">
+    <h1>Claims</h1>
+    <div class="btn-group">
+        <a asp-action="Claims" class="btn btn-outline-primary @(current == null ? "active" : "")">All</a>
+        <a asp-action="Claims" asp-route-status="Pending" class="btn btn-outline-primary @(current == ClaimStatus.Pending ? "active" : "")">Pending</a>
+        <a asp-action="Claims" asp-route-status="Approved" class="btn btn-outline-primary @(current == ClaimStatus.Approved ? "active" : "")">Approved</a>
+        <a asp-action="Claims" asp-route-status="Rejected" class="btn btn-outline-primary @(current == ClaimStatus.Rejected ? "active" : "")">Rejected</a>
+        <a asp-action="Claims" asp-route-status="Completed" class="btn btn-outline-primary @(current == ClaimStatus.Completed ? "active" : "")">Completed</a>
+    </div>
+</div>
+
+<div class="card table-card">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle">
+            <thead><tr><th>Item</th><th>Claimant</th><th>Submitted</th><th>Status</th><th class="text-end">Action</th></tr></thead>
+            <tbody>
+            @foreach (var c in Model)
+            {
+                <tr>
+                    <td>
+                        <div class="d-flex align-items-center gap-2">
+                            @if (!string.IsNullOrEmpty(c.Item?.ImagePath))
+                            {
+                                <img src="@Url.Content($"~{c.Item.ImagePath}")" class="report-thumb" alt="@c.Item.Title" loading="lazy" />
+                            }
+                            <span class="fw-semibold">@c.Item?.Title</span>
+                        </div>
+                    </td>
+                    <td>@c.Claimant?.FullName<div class="small text-muted">@c.Claimant?.StudentId</div></td>
+                    <td>@c.CreatedAt.ToString("dd MMM yyyy, HH:mm")</td>
+                    <td><span class="badge @UiHelper.ClaimBadge(c.Status)">@c.Status</span></td>
+                    <td class="text-end"><a asp-action="ReviewClaim" asp-route-id="@c.Id" class="btn btn-sm btn-primary">@(c.Status == ClaimStatus.Pending ? "Review" : "View")</a></td>
+                </tr>
+            }
+            @if (!Model.Any())
+            {
+                <tr><td colspan="5" class="text-center text-muted py-4">No claims found.</td></tr>
+            }
+            </tbody>
+        </table>
+    </div>
+</div>

@@ -1,0 +1,52 @@
+@model List<AbuseReport>
+@{ ViewData["Title"] = "Moderation Reports"; AbuseReportStatus? current = ViewBag.Status; }
+
+<div class="page-head">
+	<h1>Moderation reports</h1>
+	<div class="btn-group">
+		<a asp-action="AbuseReports" class="btn btn-outline-primary @(current == null ? "active" : "")">All</a>
+		<a asp-action="AbuseReports" asp-route-status="Pending" class="btn btn-outline-primary @(current == AbuseReportStatus.Pending ? "active" : "")">Pending</a>
+		<a asp-action="AbuseReports" asp-route-status="Reviewed" class="btn btn-outline-primary @(current == AbuseReportStatus.Reviewed ? "active" : "")">Reviewed</a>
+		<a asp-action="AbuseReports" asp-route-status="Dismissed" class="btn btn-outline-primary @(current == AbuseReportStatus.Dismissed ? "active" : "")">Dismissed</a>
+	</div>
+</div>
+@if (!Model.Any())
+{
+	<div class="card"><div class="card-body text-center text-muted py-5">No moderation reports in this view.</div></div>
+}
+else
+{
+	<div class="row g-3">
+		@foreach (var report in Model)
+		{
+			<div class="col-12">
+				<div class="card"><div class="card-body">
+					<div class="d-flex justify-content-between gap-3">
+						<div>
+							<a asp-controller="Items" asp-action="Details" asp-route-id="@report.ItemId" class="fw-semibold">@report.Item?.Title</a>
+							<div class="small text-muted">Submitted by @report.Reporter?.FullName · @report.CreatedAt.ToString("dd MMM yyyy, HH:mm")</div>
+						</div>
+						<span class="badge @(report.Status == AbuseReportStatus.Pending ? "bg-warning text-dark" : "bg-secondary")">@report.Status</span>
+					</div>
+					<p class="mt-3 mb-2" style="white-space:pre-line">@report.Details</p>
+					@if (report.Status == AbuseReportStatus.Pending)
+					{
+						<form asp-action="ReviewAbuseReport" method="post" class="mt-3">
+							<input type="hidden" name="id" value="@report.Id" />
+							<div class="mb-2"><label for="note-@report.Id" class="form-label">Review note (optional)</label><textarea id="note-@report.Id" name="reviewNote" class="form-control" rows="2" maxlength="500"></textarea></div>
+							<button name="status" value="Reviewed" class="btn btn-success" type="submit">Mark reviewed</button>
+							<button name="status" value="Dismissed" class="btn btn-outline-secondary" type="submit">Dismiss</button>
+						</form>
+						<form asp-controller="Items" asp-action="Delete" asp-route-id="@report.ItemId" method="post" class="mt-2" data-confirm="Delete this report permanently?">
+							<button type="submit" class="btn btn-outline-danger">Delete listing</button>
+						</form>
+					}
+					else if (!string.IsNullOrWhiteSpace(report.ReviewNote))
+					{
+						<div class="small text-muted">Review note: @report.ReviewNote</div>
+					}
+				</div></div>
+			</div>
+		}
+	</div>
+}

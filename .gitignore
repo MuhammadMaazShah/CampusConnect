@@ -1,0 +1,27 @@
+# Visual Studio
+.vs/
+*.user
+*.suo
+
+# .NET build files
+**/bin/
+**/obj/
+
+# User-specific files
+*.rsuser
+
+# Secrets and local configuration
+**/appsettings.Development.json
+**/secrets.json
+
+# Uploaded user files
+**/wwwroot/uploads/*
+!**/wwwroot/uploads/.gitkeep
+
+# Logs
+*.log
+
+# Operating system files
+.DS_Store
+Thumbs.db
+desktop.ini

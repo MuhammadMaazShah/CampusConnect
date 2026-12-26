@@ -1,0 +1,108 @@
+@model ItemFilterViewModel
+@{
+    ViewData["Title"] = "Browse Items";
+    Func<int, object> routeFor = p => new
+    {
+        Q = Model.Q, Type = Model.Type, CategoryId = Model.CategoryId, Status = Model.Status,
+        From = Model.From?.ToString("yyyy-MM-dd"), To = Model.To?.ToString("yyyy-MM-dd"), Sort = Model.Sort, Page = p
+    };
+    var signedIn = User.Identity?.IsAuthenticated == true;
+}
+
+<div class="@(signedIn ? "" : "container py-3")">
+    <div class="page-head">
+        <div>
+            <h1>Browse Items</h1>
+            <div class="text-muted small">@Model.TotalCount report(s) found</div>
+        </div>
+        @if (signedIn)
+        {
+            <div class="d-flex gap-2">
+                <a asp-action="Create" asp-route-type="Lost" class="btn btn-primary"><i class="bi bi-plus-circle me-1"></i>Report Lost</a>
+                <a asp-action="Create" asp-route-type="Found" class="btn btn-outline-primary"><i class="bi bi-check2-circle me-1"></i>Report Found</a>
+            </div>
+        }
+    </div>
+
+    <div class="card mb-4">
+        <div class="card-body">
+            <form method="get" asp-action="Index" class="row g-2 align-items-end">
+                <div class="col-lg-3 col-md-6">
+                    <label class="form-label small mb-1">Search</label>
+                    <input asp-for="Q" class="form-control" placeholder="Title, description or location" />
+                </div>
+                <div class="col-lg-2 col-md-3 col-6">
+                    <label class="form-label small mb-1">Type</label>
+                    <select asp-for="Type" asp-items="Html.GetEnumSelectList<ItemType>()" class="form-select"><option value="">All</option></select>
+                </div>
+                <div class="col-lg-2 col-md-3 col-6">
+                    <label class="form-label small mb-1">Category</label>
+                    <select asp-for="CategoryId" asp-items="@(new SelectList(Model.Categories, "Id", "Name"))" class="form-select"><option value="">All</option></select>
+                </div>
+                <div class="col-lg-1 col-md-3 col-6">
+                    <label class="form-label small mb-1">Status</label>
+                    <select asp-for="Status" asp-items="Html.GetEnumSelectList<ItemStatus>()" class="form-select"><option value="">Active</option></select>
+                </div>
+                <div class="col-lg-1 col-md-3 col-6">
+                    <label class="form-label small mb-1">From</label>
+                    <input asp-for="From" type="date" class="form-control px-2" />
+                </div>
+                <div class="col-lg-1 col-md-3 col-6">
+                    <label class="form-label small mb-1">To</label>
+                    <input asp-for="To" type="date" class="form-control px-2" />
+                </div>
+                <div class="col-lg-1 col-md-4 col-6">
+                    <label class="form-label small mb-1">Sort by</label>
+                    <select asp-for="Sort" class="form-select">
+                        <option value="">Newest reports</option>
+                        <option value="date">Date occurred</option>
+                        <option value="oldest">Oldest reports</option>
+                        <option value="name">Item name</option>
+                        <option value="location">Location</option>
+                    </select>
+                </div>
+                <div class="col-lg-1 col-md-3 col-6 d-flex gap-1">
+                    <button class="btn btn-primary flex-grow-1" type="submit" title="Search"><i class="bi bi-search"></i></button>
+                    <a class="btn btn-light" asp-action="Index" title="Clear"><i class="bi bi-x-lg"></i></a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    @if (!Model.Items.Any())
+    {
+        <div class="text-center text-muted py-5">
+            <div class="display-4"><i class="bi bi-inbox"></i></div>
+            <p class="mt-2">No reports match your search.</p>
+        </div>
+    }
+    else
+    {
+        <div class="row g-3">
+            @foreach (var item in Model.Items)
+            {
+                <div class="col-sm-6 col-xl-4"><partial name="_ItemCard" model="item" /></div>
+            }
+        </div>
+
+        @if (Model.TotalPages > 1)
+        {
+            <nav class="mt-4">
+                <ul class="pagination justify-content-center">
+                    <li class="page-item @(Model.Page <= 1 ? "disabled" : "")">
+                        <a class="page-link" href="@Url.Action("Index", routeFor(Model.Page - 1))">Previous</a>
+                    </li>
+                    @for (var p = 1; p <= Model.TotalPages; p++)
+                    {
+                        <li class="page-item @(p == Model.Page ? "active" : "")">
+                            <a class="page-link" href="@Url.Action("Index", routeFor(p))">@p</a>
+                        </li>
+                    }
+                    <li class="page-item @(Model.Page >= Model.TotalPages ? "disabled" : "")">
+                        <a class="page-link" href="@Url.Action("Index", routeFor(Model.Page + 1))">Next</a>
+                    </li>
+                </ul>
+            </nav>
+        }
+    }
+</div>

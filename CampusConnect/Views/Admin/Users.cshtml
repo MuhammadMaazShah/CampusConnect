@@ -1,0 +1,40 @@
+@model List<User>
+@{ ViewData["Title"] = "Manage Users"; var me = User.GetUserId(); }
+
+<div class="page-head">
+    <h1>Users</h1>
+    <form method="get" class="d-flex gap-2">
+        <input name="q" value="@ViewBag.Q" class="form-control" placeholder="Search name, email, ID" />
+        <button class="btn btn-primary"><i class="bi bi-search"></i></button>
+    </form>
+</div>
+
+<div class="card table-card">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle">
+            <thead><tr><th>Name</th><th>Student ID</th><th>Email</th><th>Role</th><th>Status</th><th>Joined</th><th class="text-end">Actions</th></tr></thead>
+            <tbody>
+            @foreach (var u in Model)
+            {
+                <tr>
+                    <td class="fw-semibold">@u.FullName</td>
+                    <td>@u.StudentId</td>
+                    <td>@u.Email</td>
+                    <td><span class="badge @(u.Role == Roles.Admin ? "bg-dark" : "bg-light text-dark border")">@u.Role</span></td>
+                    <td><span class="badge @(u.IsActive ? "bg-success" : "bg-secondary")">@(u.IsActive ? "Active" : "Deactivated")</span></td>
+                    <td>@u.CreatedAt.ToString("dd MMM yyyy")</td>
+                    <td class="text-end text-nowrap">
+                        @if (u.Id != me)
+                        {
+                            <form asp-action="ToggleUser" asp-route-id="@u.Id" method="post" class="d-inline" data-confirm="@(u.IsActive ? "Deactivate" : "Activate") @u.FullName?">
+                                <button class="btn btn-sm @(u.IsActive ? "btn-outline-danger" : "btn-outline-success")" type="submit">@(u.IsActive ? "Deactivate" : "Activate")</button>
+                            </form>
+                        }
+                        else { <span class="text-muted small">You</span> }
+                    </td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+</div>

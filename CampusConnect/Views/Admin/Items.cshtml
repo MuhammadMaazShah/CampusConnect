@@ -1,0 +1,48 @@
+@model List<Item>
+@{ ViewData["Title"] = "All Reports"; }
+
+<div class="page-head">
+    <h1>All Reports</h1>
+    <form method="get" class="d-flex flex-wrap gap-2">
+        <input name="q" value="@ViewBag.Q" class="form-control" style="width:200px" placeholder="Title or location" />
+        <select name="type" class="form-select" style="width:120px" asp-items="Html.GetEnumSelectList<ItemType>()"><option value="">All types</option></select>
+        <select name="status" class="form-select" style="width:150px" asp-items="Html.GetEnumSelectList<ItemStatus>()"><option value="">All status</option></select>
+        <button class="btn btn-primary"><i class="bi bi-funnel"></i></button>
+    </form>
+</div>
+
+<div class="card table-card">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle">
+            <thead><tr><th>Item</th><th>Type</th><th>Category</th><th>Reported by</th><th>Date</th><th>Status</th><th class="text-end">Actions</th></tr></thead>
+            <tbody>
+            @foreach (var i in Model)
+            {
+                <tr>
+                    <td><a asp-controller="Items" asp-action="Details" asp-route-id="@i.Id" class="fw-semibold text-decoration-none">@i.Title</a><div class="small text-muted">@i.Location</div></td>
+                    <td><span class="badge @UiHelper.TypeBadge(i.Type)">@i.Type</span></td>
+                    <td>@i.Category?.Name</td>
+                    <td>@i.ReportedBy?.FullName</td>
+                    <td>@i.DateOccurred.ToString("dd MMM yyyy")</td>
+                    <td><span class="badge rounded-pill @UiHelper.StatusBadge(i.Status)">@UiHelper.StatusText(i.Status)</span></td>
+                    <td class="text-end text-nowrap">
+                        @if (i.Status == ItemStatus.Pending)
+                        {
+                            <form asp-action="ApproveReport" asp-route-id="@i.Id" method="post" class="d-inline">
+                                <button class="btn btn-sm btn-success" type="submit">Approve</button>
+                            </form>
+                            <form asp-action="RejectReport" asp-route-id="@i.Id" method="post" class="d-inline" data-confirm="Reject this report?">
+                                <button class="btn btn-sm btn-outline-danger" type="submit">Reject</button>
+                            </form>
+                        }
+                        <a asp-controller="Items" asp-action="Edit" asp-route-id="@i.Id" class="btn btn-sm btn-light"><i class="bi bi-pencil"></i></a>
+                        <form asp-controller="Items" asp-action="Delete" asp-route-id="@i.Id" method="post" class="d-inline" data-confirm="Delete this report permanently?">
+                            <button class="btn btn-sm btn-light text-danger" type="submit"><i class="bi bi-trash"></i></button>
+                        </form>
+                    </td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+</div>

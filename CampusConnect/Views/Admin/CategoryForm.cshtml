@@ -1,0 +1,31 @@
+@model Category
+@{
+    var isEdit = Model.Id > 0;
+    ViewData["Title"] = isEdit ? "Edit Category" : "Add Category";
+}
+
+<div class="page-head"><h1>@ViewData["Title"]</h1></div>
+
+<div class="card" style="max-width: 520px;">
+    <div class="card-body p-4">
+        <form asp-action="@(isEdit ? "EditCategory" : "CreateCategory")" method="post">
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2"></div>
+            <input type="hidden" asp-for="Id" />
+            <div class="mb-3">
+                <label asp-for="Name" class="form-label"></label>
+                <input asp-for="Name" class="form-control" />
+                <span asp-validation-for="Name" class="text-danger small"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="Icon" class="form-label">Icon (Bootstrap Icons class)</label>
+                <input asp-for="Icon" class="form-control" placeholder="bi-tag" />
+                <div class="form-text">Find names at <a href="https://icons.getbootstrap.com" target="_blank">icons.getbootstrap.com</a>, e.g. bi-laptop, bi-umbrella.</div>
+                <span asp-validation-for="Icon" class="text-danger small"></span>
+            </div>
+            <button class="btn btn-primary" type="submit">Save</button>
+            <a asp-action="Categories" class="btn btn-light ms-2">Cancel</a>
+        </form>
+    </div>
+</div>
+
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

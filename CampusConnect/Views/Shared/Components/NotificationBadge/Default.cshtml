@@ -1,0 +1,26 @@
+@model NotificationDropdownViewModel
+
+<div class="dropdown">
+    <button class="btn btn-light position-relative" data-bs-toggle="dropdown" aria-label="Notifications">
+        <i class="bi bi-bell fs-5"></i>
+        @if (Model.Unread > 0)
+        {
+            <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger">@Model.Unread</span>
+        }
+    </button>
+    <div class="dropdown-menu dropdown-menu-end shadow-sm p-0 notif-menu">
+        <div class="px-3 py-2 border-bottom fw-semibold">Notifications</div>
+        @if (!Model.Latest.Any())
+        {
+            <div class="p-3 text-muted small">You have no notifications yet.</div>
+        }
+        @foreach (var n in Model.Latest)
+        {
+            <a class="dropdown-item notif-item @(n.IsRead ? "" : "unread")" asp-controller="Notifications" asp-action="Open" asp-route-id="@n.Id">
+                <div class="small">@n.Message</div>
+                <div class="text-muted notif-time">@UiHelper.TimeAgo(n.CreatedAt)</div>
+            </a>
+        }
+        <a class="dropdown-item text-center small fw-semibold py-2 border-top" asp-controller="Notifications" asp-action="Index">View all</a>
+    </div>
+</div>

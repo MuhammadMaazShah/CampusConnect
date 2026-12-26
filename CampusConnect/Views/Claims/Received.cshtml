@@ -1,0 +1,38 @@
+@model List<ItemClaim>
+@{ ViewData["Title"] = "Claims on My Reports"; }
+
+<div class="page-head"><h1>Claims on My Reports</h1></div>
+@if (!Model.Any())
+{
+	<div class="card"><div class="card-body text-center text-muted py-5">No one has claimed an item you reported.</div></div>
+}
+else
+{
+	<div class="card table-card">
+		<div class="table-responsive">
+			<table class="table table-hover align-middle">
+				<thead><tr><th>Found item</th><th>Claimant</th><th>Submitted</th><th>Status</th><th></th></tr></thead>
+				<tbody>
+				@foreach (var claim in Model)
+				{
+					<tr>
+						<td>
+							<div class="d-flex align-items-center gap-2">
+								@if (!string.IsNullOrEmpty(claim.Item?.ImagePath))
+								{
+									<img src="@Url.Content($"~{claim.Item.ImagePath}")" class="report-thumb" alt="@claim.Item.Title" loading="lazy" />
+								}
+								<a asp-controller="Items" asp-action="Details" asp-route-id="@claim.ItemId" class="fw-semibold">@claim.Item?.Title</a>
+							</div>
+						</td>
+						<td>@claim.Claimant?.FullName</td>
+						<td>@claim.CreatedAt.ToString("dd MMM yyyy, HH:mm")</td>
+						<td><span class="badge @UiHelper.ClaimBadge(claim.Status)">@claim.Status</span></td>
+						<td class="text-end"><a asp-action="Review" asp-route-id="@claim.Id" class="btn btn-sm btn-primary">@(claim.Status == ClaimStatus.Pending ? "Review" : "View")</a></td>
+					</tr>
+				}
+				</tbody>
+			</table>
+		</div>
+	</div>
+}

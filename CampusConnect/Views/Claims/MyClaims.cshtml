@@ -1,0 +1,57 @@
+@model List<ItemClaim>
+@{ ViewData["Title"] = "My Claims"; }
+
+<div class="page-head">
+    <h1>My Claims</h1>
+    <a asp-controller="Items" asp-action="Index" asp-route-type="Found" class="btn btn-outline-primary"><i class="bi bi-search me-1"></i>Browse found items</a>
+</div>
+
+@if (!Model.Any())
+{
+    <div class="card"><div class="card-body text-center text-muted py-5">You have not claimed any item yet. Browse found items and click "This is mine".</div></div>
+}
+else
+{
+    <div class="row g-3">
+        @foreach (var c in Model)
+        {
+            <div class="col-lg-6">
+                <div class="card h-100">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+                            <div class="d-flex align-items-center gap-2">
+                                @if (!string.IsNullOrEmpty(c.Item?.ImagePath))
+                                {
+                                    <img src="@Url.Content($"~{c.Item.ImagePath}")" class="report-thumb" alt="@c.Item.Title" loading="lazy" />
+                                }
+                                <a asp-controller="Items" asp-action="Details" asp-route-id="@c.ItemId" class="fw-bold text-decoration-none fs-6">@c.Item?.Title</a>
+                            </div>
+                            <span class="badge @UiHelper.ClaimBadge(c.Status)">@c.Status</span>
+                        </div>
+                        <div class="small text-muted mb-2">Submitted @c.CreatedAt.ToString("dd MMM yyyy, HH:mm")</div>
+                        <p class="small mb-2">@c.Message</p>
+                        @if (!string.IsNullOrEmpty(c.AdminNote))
+                        {
+                            <div class="alert alert-light border small py-2 mb-2"><strong>Admin note:</strong> @c.AdminNote</div>
+                        }
+                        @if (c.Status == ClaimStatus.Pending)
+                        {
+                            <form asp-action="Cancel" asp-route-id="@c.Id" method="post" data-confirm="Cancel this claim?">
+                                <button class="btn btn-sm btn-outline-danger" type="submit">Cancel claim</button>
+                            </form>
+                        }
+                        else if (c.Status == ClaimStatus.Approved)
+                        {
+                            <div class="alert alert-primary py-2">Approved; coordinate the handoff with the finder.</div>
+                            <a asp-controller="Messages" asp-action="Create" asp-route-itemId="@c.ItemId" class="btn btn-sm btn-outline-primary">Message finder</a>
+                        }
+                        else if (c.Status == ClaimStatus.Completed)
+                        {
+                            <div class="small text-success">Return confirmed @c.CompletedAt?.ToString("dd MMM yyyy, HH:mm").</div>
+                        }
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}

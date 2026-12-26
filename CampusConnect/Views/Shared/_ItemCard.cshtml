@@ -1,0 +1,27 @@
+@model Item
+
+<div class="card item-card h-100">
+    <a asp-controller="Items" asp-action="Details" asp-route-id="@Model.Id" class="item-thumb">
+        @if (!string.IsNullOrEmpty(Model.ImagePath))
+        {
+            <img src="@Url.Content($"~{Model.ImagePath}")" alt="@Model.Title" loading="lazy" />
+        }
+        else
+        {
+            <div class="item-thumb-empty"><i class="bi @(Model.Category?.Icon ?? "bi-box-seam")"></i></div>
+        }
+        <span class="badge @UiHelper.TypeBadge(Model.Type) type-pill">@Model.Type</span>
+    </a>
+    <div class="card-body d-flex flex-column">
+        <div class="d-flex justify-content-between align-items-start mb-1">
+            <span class="small text-muted"><i class="bi @(Model.Category?.Icon ?? "bi-tag") me-1"></i>@Model.Category?.Name</span>
+            <span class="badge rounded-pill @UiHelper.StatusBadge(Model.Status)">@UiHelper.StatusText(Model.Status)</span>
+        </div>
+        <h6 class="card-title mb-1"><a class="stretched-link text-decoration-none text-dark" asp-controller="Items" asp-action="Details" asp-route-id="@Model.Id">@Model.Title</a></h6>
+        <p class="small text-muted mb-2 flex-grow-1 line-clamp">@Model.Description</p>
+        <div class="small text-muted">
+            <div><i class="bi bi-geo-alt me-1"></i>@Model.Location</div>
+            <div><i class="bi bi-calendar3 me-1"></i>@Model.DateOccurred.ToString("dd MMM yyyy")</div>
+        </div>
+    </div>
+</div>

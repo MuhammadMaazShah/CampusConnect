@@ -1,0 +1,97 @@
+@model ItemClaim
+@{
+    ViewData["Title"] = "Review Claim";
+    var item = Model.Item!;
+    var isAdmin = User.IsAdmin();
+    bool answerMatches = !string.IsNullOrWhiteSpace(item.VerificationAnswer)
+        && !string.IsNullOrWhiteSpace(Model.VerificationAnswer)
+        && Model.VerificationAnswer!.Trim().ToLower().Contains(item.VerificationAnswer!.Trim().ToLower());
+}
+
+<div class="page-head">
+    <h1>Review Claim</h1>
+    @if (isAdmin)
+    {
+        <a asp-controller="Admin" asp-action="Claims" class="btn btn-light">&larr; Back to claims</a>
+    }
+    else
+    {
+        <a asp-controller="Claims" asp-action="Received" class="btn btn-light">&larr; Back to claims</a>
+    }
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-6">
+        <div class="card h-100"><div class="card-body p-4">
+            <h6 class="text-uppercase text-muted small">Found item</h6>
+            @if (!string.IsNullOrEmpty(item.ImagePath)) { <img src="@Url.Content($"~{item.ImagePath}")" class="detail-image mb-3" alt="@item.Title" /> }
+            <h4 class="fw-bold"><a asp-controller="Items" asp-action="Details" asp-route-id="@item.Id" class="text-decoration-none">@item.Title</a></h4>
+            <p>@item.Description</p>
+            <div class="small text-muted"><i class="bi bi-geo-alt me-1"></i>@item.Location &middot; @item.DateOccurred.ToString("dd MMM yyyy")</div>
+            <div class="small text-muted">Found by <strong>@item.ReportedBy?.FullName</strong></div>
+        </div></div>
+    </div>
+    <div class="col-lg-6">
+        <div class="card h-100"><div class="card-body p-4">
+            <div class="d-flex justify-content-between"><h6 class="text-uppercase text-muted small">Claimant</h6><span class="badge @UiHelper.ClaimBadge(Model.Status)">@Model.Status</span></div>
+            <h5 class="fw-bold mb-0">@Model.Claimant?.FullName</h5>
+            <div class="small text-muted mb-3">Claimant details are kept private; use CampusConnect messages to coordinate contact.</div>
+
+            <div class="fw-semibold small">Proof of ownership</div>
+            <p class="border rounded-3 p-3 bg-light">@Model.Message</p>
+
+            @if (!string.IsNullOrWhiteSpace(item.VerificationQuestion))
+            {
+                <div class="fw-semibold small">Verification question</div>
+                <div class="mb-2">@item.VerificationQuestion</div>
+                <div class="row g-2 mb-3">
+                    <div class="col-6"><div class="border rounded-3 p-2"><div class="small text-muted">Claimant's answer</div><strong>@Model.VerificationAnswer</strong></div></div>
+                    <div class="col-6"><div class="border rounded-3 p-2"><div class="small text-muted">Correct answer</div><strong>@item.VerificationAnswer</strong></div></div>
+                </div>
+                @if (answerMatches)
+                {
+                    <div class="alert alert-success py-2"><i class="bi bi-check-circle me-1"></i>The answers look similar.</div>
+                }
+                else
+                {
+                    <div class="alert alert-warning py-2"><i class="bi bi-exclamation-triangle me-1"></i>The answers do not obviously match. Check carefully.</div>
+                }
+            }
+
+            @if (Model.Status == ClaimStatus.Pending)
+            {
+                <div class="mb-3">
+                    <label for="adminNote" class="form-label">Note to the claimant (optional)</label>
+                    <textarea id="adminNote" name="adminNote" form="approveClaim" class="form-control" rows="2" maxlength="500"></textarea>
+                </div>
+                <div class="d-flex gap-2">
+                    <form id="approveClaim" asp-controller="Claims" asp-action="Approve" asp-route-id="@Model.Id" method="post" class="flex-grow-1">
+                        <button class="btn btn-success w-100" type="submit"><i class="bi bi-check-lg me-1"></i>Approve</button>
+                    </form>
+                    <form asp-controller="Claims" asp-action="Reject" asp-route-id="@Model.Id" method="post" class="flex-grow-1">
+                        <input type="hidden" name="adminNote" value="Verification failed." />
+                        <button class="btn btn-danger w-100" type="submit"><i class="bi bi-x-lg me-1"></i>Reject</button>
+                    </form>
+                </div>
+            }
+            else if (Model.Status == ClaimStatus.Approved)
+            {
+                <div class="alert alert-primary">Approved; the claimant can contact you privately through CampusConnect. Confirm return after handoff.</div>
+                <form asp-controller="Claims" asp-action="Complete" asp-route-id="@Model.Id" method="post" data-confirm="Confirm the claimant received this item?">
+                    <button class="btn btn-success w-100" type="submit">Confirm item returned</button>
+                </form>
+            }
+            else
+            {
+                <div class="alert alert-light border mb-0">
+                    Reviewed @Model.ReviewedAt?.ToString("dd MMM yyyy, HH:mm") by @Model.ReviewedBy?.FullName.
+                    @if (!string.IsNullOrEmpty(Model.AdminNote)) { <div class="mt-1"><strong>Note:</strong> @Model.AdminNote</div> }
+                    @if (Model.Status == ClaimStatus.Completed)
+                    {
+                        <div class="mt-1">Return confirmed by @Model.CompletedBy?.FullName at @Model.CompletedAt?.ToString("dd MMM yyyy, HH:mm").</div>
+                    }
+                </div>
+            }
+        </div></div>
+    </div>
+</div>

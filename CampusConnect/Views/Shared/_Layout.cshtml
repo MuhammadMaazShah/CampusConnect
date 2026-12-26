@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>@ViewData["Title"] - CampusConnect</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/lib/bootstrap-icons/font/bootstrap-icons.min.css" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body>
+@{
+    var isAuth = User.Identity?.IsAuthenticated == true;
+    var isAdmin = User.IsAdmin();
+    var controller = ViewContext.RouteData.Values["controller"]?.ToString() ?? "";
+    var action = ViewContext.RouteData.Values["action"]?.ToString() ?? "";
+    string Active(string c, string? a = null)
+    {
+        if (!string.Equals(controller, c, StringComparison.Ordinal)) return "";
+        if (a is null) return "active";
+        return string.Equals(action, a, StringComparison.Ordinal) ? "active" : "";
+    }
+}
+
+@if (isAuth)
+{
+    <div class="app-shell">
+        <aside class="sidebar-wrap">
+            <div class="sidebar offcanvas-lg offcanvas-start" tabindex="-1" id="sidebar">
+                <div class="offcanvas-header d-lg-none">
+                    <h5 class="offcanvas-title text-white">CampusConnect</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas" data-bs-target="#sidebar"></button>
+                </div>
+                <div class="offcanvas-body d-block p-0">
+                    <a class="brand d-none d-lg-flex" asp-controller="Dashboard" asp-action="Index">
+                        <i class="bi bi-compass-fill"></i><span>CampusConnect</span>
+                    </a>
+                    <nav class="side-nav">
+                        <div class="side-label">Menu</div>
+                        <a class='@Active("Dashboard")' asp-controller="Dashboard" asp-action="Index"><i class="bi bi-speedometer2"></i> Dashboard</a>
+                        <a class='@Active("Items", "Index")' asp-controller="Items" asp-action="Index"><i class="bi bi-search"></i> Browse Items</a>
+                        <a class='@Active("Items", "Create")' asp-controller="Items" asp-action="Create" asp-route-type="Lost"><i class="bi bi-plus-circle"></i> Report Lost Item</a>
+                        <a href='@Url.Action("Create", "Items", new { type = "Found" })'><i class="bi bi-check2-circle"></i> Report Found Item</a>
+                        <a class='@Active("Items", "MyItems")' asp-controller="Items" asp-action="MyItems"><i class="bi bi-collection"></i> My Reports</a>
+                        <a class='@Active("Claims", "MyClaims")' asp-controller="Claims" asp-action="MyClaims"><i class="bi bi-patch-check"></i> My Claims</a>
+                        <a class='@Active("Claims", "Received")' asp-controller="Claims" asp-action="Received"><i class="bi bi-inbox"></i> Claims on My Reports</a>
+                        <a class='@Active("Messages")' asp-controller="Messages" asp-action="Index"><i class="bi bi-envelope"></i> Messages</a>
+                        <a class='@Active("Notifications")' asp-controller="Notifications" asp-action="Index"><i class="bi bi-bell"></i> Notifications</a>
+
+                        @if (isAdmin)
+                        {
+                            <div class="side-label mt-3">Administration</div>
+                            <a class='@Active("Admin", "Index")' asp-controller="Admin" asp-action="Index"><i class="bi bi-bar-chart-line"></i> Admin Dashboard</a>
+                            <a class='@Active("Admin", "Users")' asp-controller="Admin" asp-action="Users"><i class="bi bi-people"></i> Users</a>
+                            <a class='@Active("Admin", "Items")' asp-controller="Admin" asp-action="Items"><i class="bi bi-box-seam"></i> All Reports</a>
+                            <a class='@Active("Admin", "Claims")' asp-controller="Admin" asp-action="Claims"><i class="bi bi-shield-check"></i> Claims</a>
+                            <a class='@Active("Admin", "AbuseReports")' asp-controller="Admin" asp-action="AbuseReports"><i class="bi bi-flag"></i> Moderation reports</a>
+                            <a class='@Active("Admin", "Audit")' asp-controller="Admin" asp-action="Audit"><i class="bi bi-clock-history"></i> Audit history</a>
+                            <a class='@Active("Admin", "Categories")' asp-controller="Admin" asp-action="Categories"><i class="bi bi-tags"></i> Categories</a>
+                        }
+                    </nav>
+                </div>
+            </div>
+        </aside>
+
+        <div class="app-main">
+            <header class="topbar">
+                <button class="btn btn-light d-lg-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#sidebar" aria-label="Open menu">
+                    <i class="bi bi-list fs-5"></i>
+                </button>
+                <div class="topbar-title d-none d-sm-block">@ViewData["Title"]</div>
+                <div class="ms-auto d-flex align-items-center gap-2">
+                    @await Component.InvokeAsync("NotificationBadge")
+                    <div class="dropdown">
+                        <button class="btn btn-light d-flex align-items-center gap-2 user-btn" data-bs-toggle="dropdown">
+                            <span class="avatar">@(User.Identity?.Name?.Substring(0, 1).ToUpper())</span>
+                            <span class="d-none d-md-inline">@User.Identity?.Name</span>
+                            <i class="bi bi-chevron-down small"></i>
+                        </button>
+                        <ul class="dropdown-menu dropdown-menu-end shadow-sm">
+                            <li><span class="dropdown-item-text small text-muted">@(isAdmin ? "Administrator" : "Student")</span></li>
+                            <li><a class="dropdown-item" asp-controller="Account" asp-action="Profile"><i class="bi bi-person me-2"></i>My Profile</a></li>
+                            <li><a class="dropdown-item" asp-controller="Account" asp-action="ChangePassword"><i class="bi bi-key me-2"></i>Change Password</a></li>
+                            <li><hr class="dropdown-divider" /></li>
+                            <li>
+                                <form asp-controller="Account" asp-action="Logout" method="post">
+                                    <button class="dropdown-item text-danger" type="submit"><i class="bi bi-box-arrow-right me-2"></i>Logout</button>
+                                </form>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </header>
+
+            <main class="content">
+                <partial name="_Alerts" />
+                @RenderBody()
+            </main>
+        </div>
+    </div>
+}
+else
+{
+    <nav class="navbar navbar-expand-lg public-nav sticky-top">
+        <div class="container">
+            <a class="navbar-brand fw-bold" asp-controller="Home" asp-action="Index"><i class="bi bi-compass-fill me-1"></i>CampusConnect</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#pubNav"><span class="navbar-toggler-icon"></span></button>
+            <div class="collapse navbar-collapse" id="pubNav">
+                <ul class="navbar-nav ms-auto align-items-lg-center gap-lg-2">
+                    <li class="nav-item"><a class="nav-link" asp-controller="Home" asp-action="Index">Home</a></li>
+                    <li class="nav-item"><a class="nav-link" asp-controller="Items" asp-action="Index">Browse Items</a></li>
+                    <li class="nav-item"><a class="nav-link" asp-controller="Account" asp-action="Login">Login</a></li>
+                    <li class="nav-item"><a class="btn btn-primary btn-sm px-3" asp-controller="Account" asp-action="Register">Get Started</a></li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+    <main>
+        <div class="container pt-3"><partial name="_Alerts" /></div>
+        @RenderBody()
+    </main>
+    <footer class="public-footer">
+        <div class="container text-center">
+            <i class="bi bi-compass-fill me-1"></i>CampusConnect &#183; Campus Lost &amp; Found System &#183; Advanced Programming Project
+        </div>
+    </footer>
+}
+
+<script src="~/lib/bootstrap/js/bootstrap.bundle.min.js"></script>
+<script src="~/js/site.js" asp-append-version="true"></script>
+@await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

@@ -1,0 +1,12 @@
+@model ItemFormViewModel
+@{ ViewData["Title"] = "Edit Report"; }
+
+<div class="page-head"><h1>Edit Report</h1></div>
+
+<div class="card">
+    <div class="card-body p-4">
+        <partial name="_ItemForm" model="Model" />
+    </div>
+</div>
+
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }
