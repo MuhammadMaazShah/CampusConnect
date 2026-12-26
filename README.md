@@ -219,6 +219,12 @@ Developed as a university group project by:
 
 No open-source license has currently been specified. All rights are reserved by the project owners unless a license is added.
 
+## Project Demo
+
+Watch the complete CampusConnect application demonstration:
+
+[▶ Watch CampusConnect Demo](docs/videos/CampusConnect-Demo.mp4)
+
 ---
 
 \<p align="center">   \<strong>CampusConnect\</strong>\<br/>   Making campus lost and found management more organized. \</p>
